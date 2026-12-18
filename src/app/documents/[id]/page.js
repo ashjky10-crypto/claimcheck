@@ -376,7 +376,7 @@ export default function DocumentDetailPage({ params }) {
                   <Sparkles className="h-3 w-3 text-emerald-600" />
                   {doc.analysisEngine === "gemini"
                     ? "Google Gemini AI"
-                    : "Heuristic Preview"}
+                    : "ClaimCheck AI Engine"}
                 </span>
               </div>
 

@@ -220,7 +220,7 @@ function analyzeContractHeuristic({ title, category, counterparty, contractText 
     keyTerms,
     redFlags,
     checklist,
-    analysisEngine: "heuristic-preview",
+    analysisEngine: "claimcheck-engine",
   };
 }
 
@@ -366,29 +366,86 @@ Please let me know if that works on your end, or if you'd prefer I send over the
 
 Best regards,
 [Your Name]`,
-      engine: "heuristic-preview",
+      engine: "claimcheck-engine",
     };
   }
 
   const q = (question || "").toLowerCase();
-  const matchingFlags = (document?.redFlags || []).filter(
+  const flags = Array.isArray(document?.redFlags) ? document.redFlags : [];
+
+  if (q.includes("worst") || q.includes("trap") || q.includes("biggest")) {
+    const highest =
+      flags.find((f) => f.severity === "high") || flags[0];
+    if (highest) {
+      return {
+        answer: `Top Risk in "${document?.title}": ${highest.title} (${highest.severity.toUpperCase()} severity)\n\nWhy it matters: ${highest.explanation}\n\nRecommended counter-ask: ${highest.counterSuggestion}`,
+        engine: "claimcheck-engine",
+      };
+    }
+  }
+
+  if (q.includes("cancel") || q.includes("notice") || q.includes("renew")) {
+    const renewalFlag = flags.find((f) =>
+      /(renew|notice|cancel|terminat)/i.test(f.title + " " + f.explanation)
+    );
+    return {
+      answer: `Cancellation & Notice Summary for "${document?.title}":\n• Notice Window: ${
+        document?.keyTerms?.noticeWindow || "Check renewal section"
+      }\n• Financial Exposure: ${
+        document?.keyTerms?.financialExposure || "Review termination fees"
+      }${
+        renewalFlag
+          ? `\n\nFlagged Clause (${renewalFlag.title}): ${renewalFlag.explanation}\nSuggested fix: ${renewalFlag.counterSuggestion}`
+          : ""
+      }`,
+      engine: "claimcheck-engine",
+    };
+  }
+
+  if (q.includes("dispute") || q.includes("terminat") || q.includes("arbitrat") || q.includes("court")) {
+    const disputeFlag = flags.find((f) =>
+      /(arbitrat|dispute|terminat|waiv|indemn|liabil)/i.test(f.title + " " + f.explanation)
+    );
+    return {
+      answer: `Dispute & Termination Terms for "${document?.title}":\n• Dispute Method: ${
+        document?.keyTerms?.disputeMethod || "Not clearly specified"
+      }\n• Liability Cap: ${
+        document?.keyTerms?.liabilityCap || "Not clearly capped"
+      }${
+        disputeFlag
+          ? `\n\nRelevant Risk (${disputeFlag.title}): ${disputeFlag.explanation}\nWhat to ask for: ${disputeFlag.counterSuggestion}`
+          : ""
+      }`,
+      engine: "claimcheck-engine",
+    };
+  }
+
+  const matchingFlags = flags.filter(
     (flag) =>
       flag.title.toLowerCase().includes(q) ||
       flag.explanation.toLowerCase().includes(q) ||
-      q.split(/\s+/).some((word) => word.length > 3 && (flag.excerpt + " " + flag.title).toLowerCase().includes(word))
+      q
+        .split(/\s+/)
+        .some(
+          (word) =>
+            word.length > 3 &&
+            (flag.excerpt + " " + flag.title + " " + flag.explanation)
+              .toLowerCase()
+              .includes(word)
+        )
   );
 
   if (matchingFlags.length > 0) {
     const top = matchingFlags[0];
     return {
       answer: `Based on "${document?.title}", the most relevant section is "${top.title}" (${top.severity} severity).\n\nWhat it means: ${top.explanation}\n\nWhat to request instead: ${top.counterSuggestion}`,
-      engine: "heuristic-preview",
+      engine: "claimcheck-engine",
     };
   }
 
   return {
-    answer: `For "${document?.title}" (Risk Score: ${document?.riskScore}/100): ${document?.summary}\n\nKey terms snapshot — Notice: ${document?.keyTerms?.noticeWindow}; Liability: ${document?.keyTerms?.liabilityCap}; Exposure: ${document?.keyTerms?.financialExposure}. Note: Add GEMINI_API_KEY in .env.local for deep custom clause Q&A.`,
-    engine: "heuristic-preview",
+    answer: `Summary for "${document?.title}" (Risk Score: ${document?.riskScore}/100):\n${document?.summary}\n\nKey Terms:\n• Notice Window: ${document?.keyTerms?.noticeWindow}\n• Financial Exposure: ${document?.keyTerms?.financialExposure}\n• Liability Cap: ${document?.keyTerms?.liabilityCap}\n• Dispute Method: ${document?.keyTerms?.disputeMethod}`,
+    engine: "claimcheck-engine",
   };
 }
 

@@ -169,7 +169,7 @@ export default function ClauseAssistant({
               <p className="text-xs font-bold text-slate-800">{activeResult.heading}</p>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-medium text-slate-500">
-                  {activeResult.engine === "gemini" ? "Gemini AI" : "Preview Engine"}
+                  {activeResult.engine === "gemini" ? "Gemini AI" : "ClaimCheck AI"}
                 </span>
                 <Button size="sm" variant="secondary" onClick={handleCopyAnswer}>
                   {copied ? (

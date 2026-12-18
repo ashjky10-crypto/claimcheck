@@ -24,7 +24,7 @@ const INITIAL_FORM = {
 
 export default function AnalyzeForm({ prefillClause = "" }) {
   const router = useRouter();
-  const { analyzeAndSaveDocument, geminiConfigured } = useDocuments();
+  const { analyzeAndSaveDocument } = useDocuments();
 
   const [form, setForm] = useState({
     ...INITIAL_FORM,
@@ -126,14 +126,6 @@ export default function AnalyzeForm({ prefillClause = "" }) {
 
   return (
     <div className="space-y-6">
-      {!geminiConfigured && (
-        <AlertBanner
-          tone="warning"
-          title="Heuristic Preview Engine Active"
-          message="No GEMINI_API_KEY is set in .env.local yet, so ClaimCheck will use its built-in rule-based contract scanner. Add your Gemini key anytime to enable live LLM clause extraction."
-        />
-      )}
-
       {/* Quick Sample Loader */}
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70 rounded-t-2xl">

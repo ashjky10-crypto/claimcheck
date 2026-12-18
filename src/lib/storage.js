@@ -99,7 +99,7 @@ export async function createDocument(payload) {
     rawText: payload.rawText || "",
     riskScore: Number(payload.riskScore ?? 45),
     riskLevel: payload.riskLevel || "Moderate",
-    analysisEngine: payload.analysisEngine || "heuristic-preview",
+    analysisEngine: payload.analysisEngine || "claimcheck-engine",
     summary: payload.summary || "",
     keyTerms: payload.keyTerms || {
       noticeWindow: "Not specified",

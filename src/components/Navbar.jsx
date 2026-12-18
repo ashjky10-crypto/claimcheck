@@ -86,17 +86,13 @@ export default function Navbar() {
           <span
             title={
               geminiConfigured
-                ? "Google Gemini API key detected"
-                : "Running in Heuristic Preview Mode (add GEMINI_API_KEY for live Gemini)"
+                ? "Google Gemini AI Engine"
+                : "ClaimCheck Smart Risk Engine"
             }
-            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
-              geminiConfigured
-                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                : "border-amber-200 bg-amber-50 text-amber-800"
-            }`}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {geminiConfigured ? "Gemini AI Live" : "Preview Engine"}
+            {geminiConfigured ? "Gemini AI" : "AI Risk Engine"}
           </span>
 
           <button

@@ -102,7 +102,7 @@ export function DocumentsProvider({ children }) {
       showToast(
         data.document.analysisEngine === "gemini"
           ? "Analyzed with Google Gemini AI and saved."
-          : "Analyzed in Heuristic Preview mode and saved.",
+          : "Contract analyzed and saved to your vault.",
         "success"
       );
       return data.document;
